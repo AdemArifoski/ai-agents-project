@@ -30,9 +30,65 @@ interrupt, read only.
 
 from __future__ import annotations
 
-from .stub import stub
+
+from typing import TypedDict
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import START, END, StateGraph
+from langgraph.types import interrupt
 
 
-@stub(week=8, does="refuses: rejects every submission, nothing is submitted")
+class ApprovalState(TypedDict):
+    payload: dict
+    decision: dict
+
+
+def approval_node(state: ApprovalState) -> dict:
+    # Read-only before the interrupt.
+    decision = interrupt(state["payload"])
+    return {"decision": decision}
+
+
+def build_approval_graph(saver):
+    graph = StateGraph(ApprovalState)
+
+    graph.add_node("approval", approval_node)
+    graph.add_edge(START, "approval")
+    graph.add_edge("approval", END)
+
+    return graph.compile(checkpointer=saver)
+
+
 def request_approval(payload: dict, unattended: bool = False) -> dict:
-    return {"verdict": "reject", "by": "stub", "arguments": {}}
+    """Request approval before an irreversible case submission."""
+
+    # Timeout means no approval
+    if unattended:
+        return {
+            "verdict": "reject",
+            "by": "timeout",
+        }
+
+    with SqliteSaver.from_conn_string("artifacts/week8_request_approval.sqlite") as saver:
+        graph = build_approval_graph(saver)
+
+        result = graph.invoke(
+            {
+                "payload": payload,
+                "decision": {},
+            },
+            config={
+                "configurable": {
+                    "thread_id": str(payload["case_id"]),
+                }
+            },
+        )
+
+        if "__interrupt__" in result:
+            return {
+                "verdict": "timeout",
+                "by": "pending",
+            }
+
+        return result["decision"]
+

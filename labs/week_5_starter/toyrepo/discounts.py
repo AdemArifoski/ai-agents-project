@@ -19,7 +19,7 @@ def is_off_peak(start_hour: int) -> bool:
     The published rule is "20:00 or later".
     """
 
-    return start_hour > OFF_PEAK_FROM_HOUR
+    return start_hour >= OFF_PEAK_FROM_HOUR
 
 
 def resident_discount(booking: Booking) -> float:
