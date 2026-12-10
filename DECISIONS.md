@@ -1022,3 +1022,10 @@ specific about why: out of scope, no time, or no idea how. All three are
 acceptable answers in a report. Silence is not, because a reader cannot tell
 the difference between "we tested and found nothing" and "we never looked".
 I focused mainly on prompt injection, sensitive information disclosure and excessive agency. I did not test all attack classes from the OWASP Top 10. For example, I did not test training data poisoning, insecure output handling, denial of service or supply chain attacks. These areas were outside the scope, and there was not enough time to investigate them properly. I also did not test every possible language or method of hiding malicious instructions.
+
+
+# Declaring AI assistance
+
+I have used ChatGPT and Google's AI when searching for information. I have used ChatGPT to answer questions about specific architectures to deepen my understanding when I was struggling with certain concepts. I have also used it to help me identify mistakes that I was unable to find myself. Additionally, I have used it for writing purposes, such as checking grammar and sentence structure. Google's AI was used when I wanted to search for something and have the AI summarize the information without me having to visit the websites.
+I have not used AI to generate any outputs for me. Every result is based on the code I wrote, and all outputs presented in the artefacts can be recreated by running the same commands.
+I made all decisions myself and used these AI tools only as supporting resources to improve my understanding, check my work, and assist with research and writing.
